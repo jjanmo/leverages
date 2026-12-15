@@ -11,7 +11,7 @@ interface Props {
 const LegList = ({ legs }: Props) => (
   <section className="space-y-2">
     <h3 className="text-[11px] font-semibold text-ink-4 uppercase tracking-widest">세 다리</h3>
-    <ul className="divide-y divide-edge rounded-xl border border-edge">
+    <ul className="divide-y divide-(--c-edge) rounded-xl border border-edge">
       {legs.map((leg) => (
         <li key={leg.key} className="flex items-center gap-3 px-3 py-2.5">
           <span

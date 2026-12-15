@@ -9,7 +9,7 @@ interface Props {
 const TargetList = ({ targets }: Props) => (
   <section className="space-y-2">
     <h3 className="text-[11px] font-semibold text-ink-4 uppercase tracking-widest">다음 단계까지</h3>
-    <ul className="divide-y divide-edge rounded-xl border border-edge">
+    <ul className="divide-y divide-(--c-edge) rounded-xl border border-edge">
       {targets.map((t) => (
         <li key={t.state} className="flex items-center gap-3 px-3 py-2.5">
           <span className={cn('w-2 h-2 shrink-0 rounded-full', STATE_STYLE[t.state].dot)} />
