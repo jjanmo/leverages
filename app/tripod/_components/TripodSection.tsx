@@ -1,6 +1,7 @@
 import { buildTripod, fetchTripodSeries, toChartPoints } from '@/entities/tripod';
 import { TripodStatusBoard } from '@/widgets/tripod-board';
 import { TripodChart } from '@/widgets/tripod-chart';
+import { TripodSignalHistory } from '@/widgets/tripod-history';
 
 const CHART_YEARS = 5;
 
@@ -12,6 +13,7 @@ const TripodSection = async () => {
     <div className="space-y-6">
       <TripodStatusBoard snapshot={tripod.snapshot} />
       <TripodChart points={toChartPoints(tripod.points, CHART_YEARS)} />
+      <TripodSignalHistory changes={tripod.changes} stats={tripod.stats} />
     </div>
   );
 };
