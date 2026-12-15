@@ -64,7 +64,7 @@ Phase 1
 - [x] 2. `entities/tripod` 데이터 패칭 (NDX + VIX)
 - [x] 3. `entities/tripod` 판정 엔진 (지표, 상태 머신, 거리, 이력)
 - [x] 4. 현황판 + 등급 선택 위젯 + 페이지 연결
-- [ ] 5. lightweight-charts 도입 + 신호 차트 위젯
+- [x] 5. lightweight-charts 도입 + 신호 차트 위젯
 - [ ] 6. 신호 이력 위젯
 - [ ] 7. CLAUDE.md 갱신 + Phase 2/3 상세 계획
 - [ ] 8. 최종 리포트 (커밋별 도식화)

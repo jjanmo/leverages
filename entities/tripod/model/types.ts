@@ -81,3 +81,18 @@ export interface TripodResult {
     perYear: number; // 연평균 신호 변경(=매매) 횟수
   };
 }
+
+/** 차트 전송용 경량 포인트 (RSC 페이로드 축소) */
+export interface TripodChartPoint {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  ma: number;
+  lowerLine: number;
+  slowLine: number;
+  vix10: number;
+  drawdown: number;
+  state: TripodState;
+}

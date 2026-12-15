@@ -1,6 +1,7 @@
 import { TRIPOD_PARAMS, type TripodState } from './constants';
 import type {
   TripodBar,
+  TripodChartPoint,
   TripodLeg,
   TripodPoint,
   TripodRegime,
@@ -181,4 +182,30 @@ export const buildTripod = ({ bars, isMarketOpen }: TripodSeries): TripodResult 
     snapshot,
     stats: { since: points[0].date, changeCount: tradeCount, perYear: tradeCount / years },
   };
+};
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** 최근 N년 구간만 잘라 차트용 경량 포인트로 변환 */
+export const toChartPoints = (points: TripodPoint[], years: number): TripodChartPoint[] => {
+  const last = points[points.length - 1];
+  const cutoff = new Date(last.date);
+  cutoff.setFullYear(cutoff.getFullYear() - years);
+  const from = cutoff.toISOString().slice(0, 10);
+
+  return points
+    .filter((p) => p.date >= from)
+    .map((p) => ({
+      date: p.date,
+      open: round2(p.open),
+      high: round2(p.high),
+      low: round2(p.low),
+      close: round2(p.close),
+      ma: round2(p.ma),
+      lowerLine: round2(p.lowerLine),
+      slowLine: round2(p.slowLine),
+      vix10: round2(p.vix10),
+      drawdown: Math.round(p.drawdown * 10000) / 10000,
+      state: p.state,
+    }));
 };
