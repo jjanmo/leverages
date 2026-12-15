@@ -61,7 +61,7 @@ app/tripod/page.tsx          Suspense 스트리밍, 서버 계산 → props 전�
 Phase 1
 - [x] 0. 계획 문서 작성 (이 문서)
 - [x] 1. `/infinite` 삭제 → `/tripod` 라우트·네비게이션 피벗
-- [ ] 2. `entities/tripod` 데이터 패칭 (NDX + VIX)
+- [x] 2. `entities/tripod` 데이터 패칭 (NDX + VIX)
 - [ ] 3. `entities/tripod` 판정 엔진 (지표, 상태 머신, 거리, 이력)
 - [ ] 4. 현황판 + 등급 선택 위젯 + 페이지 연결
 - [ ] 5. lightweight-charts 도입 + 신호 차트 위젯
