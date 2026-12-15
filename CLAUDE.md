@@ -30,7 +30,7 @@ pnpm generate:kr-stocks     # kr-stocks.json 갱신 (KRX + Naver ETF 크롤링)
 ```
 app/           # Next.js 라우팅 + API Routes
 features/      # 도메인 기능 (auth, watchlist, trade-journal)
-entities/      # 도메인 엔티티 (sigma: 시그마 계산 + 종가 패칭)
+entities/      # 도메인 엔티티 (sigma: 시그마 계산 + 종가 패칭, tripod: NDX·VIX 패칭 + TRIPOD 판정)
 widgets/       # 상세 페이지 탭 구성 컴포넌트
 shared/        # 공유 유틸 (hooks, lib, ui)
 scripts/       # 빌드·데이터 생성 스크립트
@@ -44,7 +44,7 @@ scripts/       # 빌드·데이터 생성 스크립트
 
 | 소스 | 용도 |
 |---|---|
-| `query1/query2.finance.yahoo.com` | 주가 OHLC, 실시간 가격, 검색 (비공식 API) |
+| `query1/query2.finance.yahoo.com` | 주가 OHLC, 실시간 가격, 검색 (비공식 API) · TRIPOD용 `^NDX`·`^VIX` 일봉 |
 | `kind.krx.co.kr` | KOSPI/KOSDAQ 종목 코드 매핑 (스크립트 전용) |
 | `finance.naver.com` | 한국 ETF 목록 (스크립트 전용) |
 | Supabase | 사용자 인증, watchlist·매매일지 저장 |
@@ -55,6 +55,8 @@ KRX/Naver 데이터는 GitHub Actions로 매일 갱신되어 `public/kr-stocks.j
 
 - **Yahoo Finance fetch** — `next: { revalidate: N }` 로 ISR 제어
   - 종가 히스토리: 1시간 (`fetchCloses`)
+  - TRIPOD NDX·VIX: 장중 5분 / 장외 1시간 (`fetchTripodSeries`)
+  - ⚠️ `range=max` 는 Yahoo가 월봉·분기봉으로 다운샘플링한다. 일봉 전체 기간이 필요하면 `period1/period2` 사용
   - 환율: 5분 (`/api/fxrate`)
   - 실시간 가격: no-store (`/api/quote/[ticker]`)
 - **뮤테이션 후 캐시 무효화** — Server Action에서 `revalidatePath()`, 클라이언트에서 `router.refresh()`
@@ -68,7 +70,7 @@ KRX/Naver 데이터는 GitHub Actions로 매일 갱신되어 `public/kr-stocks.j
 ```
 fetchCloses('5y')  → buildHistory()      → HistoryTable
 fetchCloses('5y')  → buildLatestSignal() → SignalCards / PriceBlock
-fetchCloses('max') → calcMdd()           → MddTab
+fetchTripodSeries() → buildTripod()     → TripodStatusBoard / TripodChart / TripodSignalHistory
 ```
 
 ### 실시간 가격 (useLivePrice)
@@ -189,6 +191,15 @@ variant가 많은 공통 컴포넌트(Button 등)로 발전하면 `cva`로 전�
 Yahoo Finance raw OHLC 데이터를 그대로 사용한다. adjclose 보정(배당·split 조정)은 적용하지 않는다.
 - 배당은 시그마 전략상 의미가 없으므로 배당락 효과를 제거하지 않는다.
 - 역분할(reverse split)은 현재 252일 롤링 창이 분할 시점을 포함하지 않으면 계산에 영향 없다.
+
+### TRIPOD 판정 기준 (`entities/tripod`)
+
+송팀장 TRIPOD 매매법 재현. 규칙 값 `250, 1.01, 0.95, 10, 28, 18, 9`는 `TRIPOD_PARAMS` 고정 상수 — 튜닝 UI를 만들지 않는다.
+- 국면: NDX 종가 > MA250×1.01 → 상승, < MA250×0.95 → 하락, 사이 구간은 전날 국면 유지 (1990년부터 순차 계산)
+- 상승: VIX10 < 28 그리고 52주 낙폭 9% 이내 → TRIPOD, 아니면 BIPOD / 하락: VIX10 < 18 → MONOPOD, 아니면 NOPOD
+- 52주 고점 = 최근 252거래일 **종가** 최고값. VIX는 NDX 거래일 기준 forward-fill
+- 신호는 종가 확정, 체결은 다음 거래일 종가. 장중에는 잠정 판정으로 표시
+- 상세 계획·진행 상황: `docs/tripod-plan.md`
 
 ### 시그마 계산 기준
 
