@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
       static: 3600,
     },
   },
+  // 무한매수법 탭은 트라이팟으로 피벗됨 — 기존 북마크 보존
+  redirects: async () => [{ source: '/infinite', destination: '/tripod', permanent: true }],
 };
 
 export default nextConfig;

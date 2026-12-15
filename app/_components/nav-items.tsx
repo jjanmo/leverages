@@ -1,6 +1,7 @@
 const SigmaIcon = () => <span className="text-[20px] font-semibold leading-none select-none">σ</span>;
 
-const InfinityIcon = () => (
+// 삼각대: 상판 + 다리 세 개 (방향 · 공포 · 피로도)
+const TripodIcon = () => (
   <svg
     width="20"
     height="20"
@@ -11,7 +12,10 @@ const InfinityIcon = () => (
     strokeLinecap="round"
     strokeLinejoin="round"
   >
-    <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" />
+    <path d="M9 3h6" />
+    <path d="M12 3 5 21" />
+    <path d="M12 3v18" />
+    <path d="m12 3 7 18" />
   </svg>
 );
 
@@ -33,6 +37,6 @@ const PortfolioIcon = () => (
 
 export const NAV_ITEMS = [
   { label: '시그마 전략', href: '/sigma', Icon: SigmaIcon },
-  { label: '무한 매수법', href: '/infinite', Icon: InfinityIcon },
+  { label: '트라이팟', href: '/tripod', Icon: TripodIcon },
   { label: '포트폴리오', href: '/portfolio', Icon: PortfolioIcon },
 ];
